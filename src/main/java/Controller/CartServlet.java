@@ -1,6 +1,7 @@
 package Controller;
 
 import Model.Cart;
+import Model.CartItem;
 import Model.WebModel;
 import Repository.WebRepository;
 import jakarta.servlet.ServletException;
@@ -101,11 +102,17 @@ public class CartServlet extends HttpServlet {
             // Lấy parameters
             String productIdStr = req.getParameter("productId");
             String quantityStr = req.getParameter("quantity");
+            String size = req.getParameter("size"); // ✅ THÊM: Lấy size
 
             // Validate
             if (productIdStr == null || productIdStr.trim().isEmpty()) {
                 sendJsonResponse(resp, false, "ID sản phẩm không hợp lệ", 0);
                 return;
+            }
+
+            // Xử lý size mặc định nếu null
+            if (size == null || size.trim().isEmpty()) {
+                size = "M"; // Hoặc size mặc định nào đó
             }
 
             int productId = Integer.parseInt(productIdStr);
@@ -142,30 +149,27 @@ public class CartServlet extends HttpServlet {
                 return;
             }
 
-            // Kiểm tra số lượng yêu cầu
+            // Kiểm tra số lượng yêu cầu (Tính tổng các item cùng ID trong giỏ)
             int currentQuantityInCart = 0;
-            for (Model.CartItem item : cart.getItems()) {
+            for (CartItem item : cart.getItems()) {
                 if (item.getProduct().getId() == productId) {
-                    currentQuantityInCart = item.getQuantity();
-                    break;
+                    currentQuantityInCart += item.getQuantity(); // Cộng dồn tất cả các size
                 }
             }
 
             if (currentQuantityInCart + quantity > product.getSoLuong()) {
                 sendJsonResponse(resp, false,
-                        "Không đủ số lượng trong kho. Còn lại: " +
-                                (product.getSoLuong() - currentQuantityInCart), 0);
+                        "Kho chỉ còn: " + product.getSoLuong() + " sản phẩm (Bạn đã có " + currentQuantityInCart + " trong giỏ)", 0);
                 return;
             }
 
-            // Thêm vào giỏ hàng
-            cart.addItem(product, quantity);
+            // ✅ SỬA: Thêm vào giỏ hàng với tham số SIZE
+            cart.addItem(product, quantity, size);
             session.setAttribute("cart", cart);
 
             // Log
-            System.out.println("✅ Đã thêm vào giỏ: " + product.getTenAo() +
-                    " x" + quantity +
-                    " | Tổng SL trong giỏ: " + cart.getTotalQuantity());
+            System.out.println("✅ Đã thêm vào giỏ: " + product.getTenAo() + " | Size: " + size +
+                    " x" + quantity);
 
             // Trả về JSON response
             sendJsonResponse(resp, true, "Đã thêm vào giỏ hàng", cart.getTotalQuantity());
@@ -211,48 +215,45 @@ public class CartServlet extends HttpServlet {
     }
 
     /**
-     * Thêm sản phẩm vào giỏ hàng (form submit)
+     * Thêm sản phẩm vào giỏ hàng (form submit truyền thống)
      */
     private void addToCart(HttpServletRequest req, Cart cart) {
         try {
             int productId = Integer.parseInt(req.getParameter("productId"));
             int quantity = Integer.parseInt(req.getParameter("quantity"));
+            String size = req.getParameter("size"); // ✅ THÊM: Lấy size
+
+            if (size == null || size.trim().isEmpty()) {
+                size = "M"; // Default
+            }
 
             if (quantity <= 0) {
                 throw new RuntimeException("Số lượng phải lớn hơn 0!");
             }
 
-            // Lấy thông tin sản phẩm từ database
             WebModel product = webRepository.getById(productId);
-
             if (product == null) {
                 throw new RuntimeException("Không tìm thấy sản phẩm!");
             }
 
             // Kiểm tra số lượng hiện có trong giỏ
             int currentQuantity = 0;
-            for (Model.CartItem item : cart.getItems()) {
+            for (CartItem item : cart.getItems()) {
                 if (item.getProduct().getId() == productId) {
-                    currentQuantity = item.getQuantity();
-                    break;
+                    currentQuantity += item.getQuantity();
                 }
             }
 
-            // Kiểm tra tổng số lượng (trong giỏ + muốn thêm) có vượt quá tồn kho không
             if (currentQuantity + quantity > product.getSoLuong()) {
-                throw new RuntimeException("Không đủ số lượng trong kho! Bạn đã có " + currentQuantity +
-                        " sản phẩm trong giỏ. Kho chỉ còn " + product.getSoLuong() + " sản phẩm.");
+                throw new RuntimeException("Không đủ số lượng trong kho!");
             }
 
-            cart.addItem(product, quantity);
-            System.out.println("✅ Đã thêm vào giỏ: " + product.getTenAo() + " x " + quantity);
+            // ✅ SỬA: Thêm size vào hàm addItem
+            cart.addItem(product, quantity, size);
+            System.out.println("✅ Đã thêm vào giỏ: " + product.getTenAo() + " | Size: " + size);
 
         } catch (NumberFormatException e) {
-            System.err.println("❌ Lỗi: ID hoặc số lượng không hợp lệ");
             throw new RuntimeException("ID hoặc số lượng không hợp lệ");
-        } catch (Exception e) {
-            System.err.println("❌ Lỗi: " + e.getMessage());
-            throw new RuntimeException(e.getMessage());
         }
     }
 
@@ -263,22 +264,22 @@ public class CartServlet extends HttpServlet {
         try {
             int productId = Integer.parseInt(req.getParameter("productId"));
             int quantity = Integer.parseInt(req.getParameter("quantity"));
+            String size = req.getParameter("size"); // ✅ THÊM: Lấy size để biết update dòng nào
+
+            if (size == null) size = "";
 
             // Kiểm tra tồn kho
             WebModel product = webRepository.getById(productId);
             if (product != null && quantity > product.getSoLuong()) {
-                throw new RuntimeException("Số lượng vượt quá tồn kho! Kho chỉ còn " + product.getSoLuong() + " sản phẩm.");
+                throw new RuntimeException("Số lượng vượt quá tồn kho!");
             }
 
-            cart.updateQuantity(productId, quantity);
-            System.out.println("✅ Đã cập nhật số lượng: " + productId + " -> " + quantity);
+            // ✅ SỬA: Update theo ProductID VÀ Size
+            cart.updateQuantity(productId, size, quantity);
+            System.out.println("✅ Đã cập nhật: ID=" + productId + ", Size=" + size + " -> " + quantity);
 
         } catch (NumberFormatException e) {
-            System.err.println("❌ Lỗi: ID hoặc số lượng không hợp lệ");
-            throw new RuntimeException("ID hoặc số lượng không hợp lệ");
-        } catch (Exception e) {
-            System.err.println("❌ Lỗi: " + e.getMessage());
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException("Dữ liệu không hợp lệ");
         }
     }
 
@@ -288,8 +289,13 @@ public class CartServlet extends HttpServlet {
     private void removeFromCart(HttpServletRequest req, Cart cart) {
         try {
             int productId = Integer.parseInt(req.getParameter("productId"));
-            cart.removeItem(productId);
-            System.out.println("✅ Đã xóa sản phẩm ID: " + productId);
+            String size = req.getParameter("size"); // ✅ THÊM: Lấy size để xóa đúng dòng
+
+            if (size == null) size = "";
+
+            // ✅ SỬA: Xóa theo ProductID VÀ Size
+            cart.removeItem(productId, size);
+            System.out.println("✅ Đã xóa: ID=" + productId + ", Size=" + size);
         } catch (NumberFormatException e) {
             System.err.println("❌ Lỗi: ID không hợp lệ");
         }

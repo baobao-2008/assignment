@@ -30,11 +30,18 @@ public class GetCartCountServlet extends HttpServlet {
             // Lấy parameters
             String productIdStr = req.getParameter("productId");
             String quantityStr = req.getParameter("quantity");
+            // 1. ✅ THÊM: Lấy tham số size từ request
+            String size = req.getParameter("size");
 
             // Validate
             if (productIdStr == null || productIdStr.trim().isEmpty()) {
                 sendErrorResponse(resp, "ID sản phẩm không hợp lệ");
                 return;
+            }
+
+            // Xử lý size mặc định nếu null
+            if (size == null || size.trim().isEmpty()) {
+                size = "M"; // Size mặc định
             }
 
             int productId = Integer.parseInt(productIdStr);
@@ -72,12 +79,11 @@ public class GetCartCountServlet extends HttpServlet {
                 return;
             }
 
-            // Kiểm tra số lượng yêu cầu
+            // Kiểm tra số lượng yêu cầu (Tính tổng các item cùng ID trong giỏ)
             int currentQuantityInCart = 0;
             for (CartItem item : cart.getItems()) {
                 if (item.getProduct().getId() == productId) {
-                    currentQuantityInCart = item.getQuantity();
-                    break;
+                    currentQuantityInCart += item.getQuantity();
                 }
             }
 
@@ -87,13 +93,14 @@ public class GetCartCountServlet extends HttpServlet {
                 return;
             }
 
-            // Thêm vào giỏ hàng
-            cart.addItem(product, quantity);
+            // 2. ✅ SỬA LỖI Ở ĐÂY: Truyền thêm size vào hàm addItem
+            cart.addItem(product, quantity, size);
+
             session.setAttribute("cart", cart);
 
             // Log
             System.out.println("✅ Đã thêm vào giỏ: " + product.getTenAo() +
-                    " x" + quantity +
+                    " | Size: " + size + " x" + quantity +
                     " | Tổng SL trong giỏ: " + cart.getTotalQuantity());
 
             // Trả về JSON response

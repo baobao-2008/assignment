@@ -345,3 +345,15 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* --- PHẦN THÊM MỚI --- */
+.btn-info {
+    background-color: #3498db !important; /* Màu xanh dương */
+    color: white !important;
+}
+
+.btn-info:hover {
+    background-color: #2980b9 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}

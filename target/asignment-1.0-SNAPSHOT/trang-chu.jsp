@@ -132,10 +132,67 @@
     </div>
 
     <!-- BANNER -->
-    <div class="banner">
-        <img src="${pageContext.request.contextPath}/Assignment/Banner/banner_1.png" alt="Banner">
+    <div class="banner-container">
+        <c:choose>
+            <c:when test="${not empty listBanners}">
+                <c:forEach var="banner" items="${listBanners}">
+                    <div class="banner-slide">
+                        <img src="${pageContext.request.contextPath}${banner.imagePath}" alt="${banner.title}">
+                    </div>
+                </c:forEach>
+            </c:when>
+            <c:otherwise>
+                <div class="banner-slide">
+                    <img src="${pageContext.request.contextPath}/Assignment/Banner/banner_1.png" alt="Banner Default">
+                </div>
+            </c:otherwise>
+        </c:choose>
     </div>
 
+    <c:if test="${not empty goiYSanPham}">
+        <div class="suggest-container">
+            <h2 class="section-title">
+                🔥 Sắp hết hàng - Mua ngay kẻo lỡ
+            </h2>
+        </div>
+
+        <div class="product_list">
+            <c:forEach var="ao" items="${goiYSanPham}">
+                <div class="img_ao">
+                    <div class="img-wrapper">
+                        <span class="badge-hot badge-low-stock">
+                            ⚡ Còn ${ao.soLuong} cái
+                        </span>
+
+                        <img src="${pageContext.request.contextPath}${ao.hinhAnh}"
+                             alt="${ao.tenAo}"
+                             onclick="viewDetail(${ao.id})"
+                             onerror="this.src='${pageContext.request.contextPath}/Assignment/default-image.jpg'">
+
+                        <div class="hover-overlay">
+                            <button class="hover-view-btn" onclick="viewDetail(${ao.id})" type="button">
+                                👁️ Xem chi tiết
+                            </button>
+                        </div>
+                    </div>
+
+                    <h3>${ao.tenAo}</h3>
+                    <h3 class="price">
+                        <fmt:formatNumber value="${ao.gia}" type="currency" currencySymbol="₫" groupingUsed="true"/>
+                    </h3>
+
+                    <button class="btn-add-to-cart"
+                            data-product-id="${ao.id}"
+                            data-product-name="${ao.tenAo}"
+                            type="button">
+                        🛒 Thêm vào giỏ
+                    </button>
+                </div>
+            </c:forEach>
+        </div>
+
+        <hr class="section-divider">
+    </c:if>
     <!-- PRODUCT LIST -->
     <div class="product_list">
         <c:choose>

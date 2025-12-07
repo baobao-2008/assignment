@@ -167,7 +167,7 @@ public class OrderEmailService {
         // Contact Info
         html.append("<p style='margin-top: 30px; text-align: center; font-size: 15px;'>");
         html.append("Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ:<br>");
-        html.append("📞 <strong>1900-xxxx</strong> | 📧 <strong>support@example.com</strong>");
+        html.append("📞 <strong>0964250706</strong> | 📧 <strong>vbao1923@example.com</strong>");
         html.append("</p>");
 
         html.append("</div>");

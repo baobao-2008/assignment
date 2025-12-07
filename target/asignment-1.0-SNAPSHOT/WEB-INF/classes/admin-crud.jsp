@@ -11,8 +11,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/admincrud.css">
-
-
 </head>
 <body>
 <div class="container">
@@ -21,12 +19,25 @@
     <div class="admin-nav">
         <div style="display: flex; gap: 10px;">
             <a href="${pageContext.request.contextPath}/admin-add" class="btn-add">
-                ➕ Thêm sản phẩm mới
+                ➕ Thêm sản phẩm
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin-orders" class="btn-info">
+                📋 Đơn hàng
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin-logs" class="btn-info">
+                📊 Thống kê
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin-banner" class="btn-info" style="background-color: #9b59b6 !important;">
+                🖼️ Banner
             </a>
         </div>
+
         <div>
             <a href="${pageContext.request.contextPath}/trang-chu" class="btn-back">
-                ← Quay lại trang chủ
+                ← Trang chủ
             </a>
         </div>
     </div>
@@ -34,7 +45,6 @@
     <div class="container-admin">
         <h2>📦 Danh sách sản phẩm</h2>
 
-        <!-- Success/Error Messages -->
         <c:if test="${not empty param.success}">
             <div class="message success">
                 ✓ ${param.success}
@@ -46,7 +56,6 @@
             </div>
         </c:if>
 
-        <!-- Statistics Cards -->
         <div class="stats-container">
             <div class="stat-card">
                 <div class="stat-icon">📦</div>
@@ -92,7 +101,6 @@
             </div>
         </div>
 
-        <!-- Product Table -->
         <c:choose>
             <c:when test="${empty danhSachAo}">
                 <div class="empty-state">
@@ -216,7 +224,6 @@
             }
         });
     });
-
     // Hover effect for table rows
     document.querySelectorAll('.product-table tbody tr').forEach(function(row) {
         row.addEventListener('mouseenter', function() {

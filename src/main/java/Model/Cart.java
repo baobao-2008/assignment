@@ -2,83 +2,132 @@ package Model;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class Cart implements Serializable {
-    private static final long serialVerionUID = 1L;
+    private static final long serialVersionUID = 1L;
     private List<CartItem> items;
 
     public Cart() {
         this.items = new ArrayList<>();
     }
 
-    public Cart(List<CartItem> items) {
-        this.items = items != null ? items : new ArrayList<>();
+    /**
+     * Lấy danh sách sản phẩm trong giỏ
+     */
+    public List<CartItem> getItems() {
+        return items;
     }
 
-    //Thêm sản phẩm vào giỏ hàng
-    public void addItem (WebModel product, int quantity){
+    public void setItems(List<CartItem> items) {
+        this.items = items;
+    }
+
+    /**
+     * Thêm sản phẩm vào giỏ hàng
+     * @param product: Thông tin sản phẩm
+     * @param quantity: Số lượng thêm
+     * @param size: Size khách chọn
+     */
+    public void addItem(WebModel product, int quantity, String size) {
+        if (size == null) size = ""; // Xử lý nếu size null
+
         for (CartItem item : items) {
-            if (item.getProduct().getId() == product.getId()) {
+            // Nếu sản phẩm đã tồn tại (Cùng ID và Cùng Size) -> Tăng số lượng
+            if (item.getProduct().getId() == product.getId() &&
+                    item.getSelectedSize().equals(size)) {
                 item.increaseQuantity(quantity);
                 return;
             }
         }
 
-        // Nếu chưa có thì thêm mới
-        CartItem newItem = new CartItem(product, quantity);
+        // Nếu chưa có -> Thêm mới
+        CartItem newItem = new CartItem(product, quantity, size);
         items.add(newItem);
     }
 
-    // Xóa sản phẩm khỏi giỏ hàng
-    public void removeItem(int productId){
-        items.removeIf(item -> item.getProduct().getId() == productId);
-    }
+    /**
+     * Cập nhật số lượng sản phẩm
+     * @param productId: ID sản phẩm
+     * @param size: Size cần cập nhật
+     * @param quantity: Số lượng mới
+     */
+    public void updateQuantity(int productId, String size, int quantity) {
+        if (size == null) size = "";
 
-    // Cập nhật số lượng sản phẩm
-    public void updateQuantity(int productId, int newQuantity) {
-        for (CartItem item : items){
-            if (item.getProduct().getId() == productId) {
-                if (newQuantity <= 0) {
-                    removeItem(productId);
+        for (CartItem item : items) {
+            if (item.getProduct().getId() == productId &&
+                    item.getSelectedSize().equals(size)) {
+
+                if (quantity > 0) {
+                    item.setQuantity(quantity);
                 } else {
-                    item.setQuantity(newQuantity);
+                    // Nếu số lượng <= 0 thì xóa luôn
+                    removeItem(productId, size);
                 }
                 return;
             }
         }
     }
 
-    //Xóa toàn bộ sản phẩm
-    public void clear(){
+    /**
+     * Xóa sản phẩm khỏi giỏ
+     */
+    public void removeItem(int productId, String size) {
+        if (size == null) size = "";
+
+        Iterator<CartItem> iterator = items.iterator();
+        while (iterator.hasNext()) {
+            CartItem item = iterator.next();
+            if (item.getProduct().getId() == productId &&
+                    item.getSelectedSize().equals(size)) {
+                iterator.remove();
+                return;
+            }
+        }
+    }
+
+    /**
+     * Xóa toàn bộ giỏ hàng
+     */
+    public void clear() {
         items.clear();
     }
 
-    public List<CartItem> getItems(){
-        return items;
+    /**
+     * Kiểm tra giỏ hàng có trống không
+     */
+    public boolean isEmpty() {
+        return items.isEmpty();
     }
 
-    public int getTotalItems(){
-        return items.size();
-    }
-
-    public int getTotalQuantity(){
+    /**
+     * Tính tổng số lượng sản phẩm trong giỏ
+     */
+    public int getTotalQuantity() {
         int total = 0;
-        for (CartItem item : items){
+        for (CartItem item : items) {
             total += item.getQuantity();
         }
         return total;
     }
 
-    public double getTotalPrice(){
+    /**
+     * Tính tổng tiền giỏ hàng
+     */
+    public double getTotalPrice() {
         double total = 0;
-        for (CartItem item : items){
+        for (CartItem item : items) {
             total += item.getTotalPrice();
         }
         return total;
     }
 
-    public boolean isEmpty(){
-        return items.isEmpty();
+    /**
+     * Tính tổng số loại sản phẩm (dòng)
+     */
+    public int getTotalItems() {
+        return items.size();
     }
 }
