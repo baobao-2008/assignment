@@ -29,10 +29,6 @@
             <a href="${pageContext.request.contextPath}/admin-logs" class="btn-info">
                 📊 Thống kê
             </a>
-
-            <a href="${pageContext.request.contextPath}/admin-banner" class="btn-info" style="background-color: #9b59b6 !important;">
-                🖼️ Banner
-            </a>
         </div>
 
         <div>

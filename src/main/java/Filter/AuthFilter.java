@@ -43,7 +43,7 @@ public class AuthFilter implements Filter {
 
         // 3. Phân quyền
         if (!hasPermission(currentUser, path)) {
-            // Thông báo lỗi
+            // Thông báo lỗi chi tiết
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập chức năng này (Role: " + currentUser.getRole() + ")");
             return;
         }
@@ -51,32 +51,44 @@ public class AuthFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * Logic kiểm tra quyền hạn chi tiết
+     */
     private boolean hasPermission(User user, String path) {
-        // [QUAN TRỌNG] Admin được vào TẤT CẢ các trang
+        // [QUAN TRỌNG 1] ADMIN: Quyền lực tối thượng (Truy cập tất cả)
         if (user.getRole() == User.UserRole.ADMIN) {
             return true;
         }
 
-        // Staff Sản phẩm
-        if (path.contains("/admin-crud") || path.contains("/admin-add") ||
-                path.contains("/admin-edit") || path.contains("/admin-delete") ||
-                path.contains("/admin-detail") || path.contains("/admin-toggle-hot") ||
-                path.contains("/admin-banner")) { // Cho phép staff SP quản lý banner nếu cần
+        // [QUAN TRỌNG 2] TRANG DANH SÁCH SẢN PHẨM (/admin-crud)
+        // Cả Staff SP và Staff Hóa đơn đều cần vào đây (để sửa hoặc để xem)
+        if (path.contains("/admin-crud")) {
+            return user.canManageProducts() || user.canManageOrders();
+        }
+
+        // 3. STAFF SẢN PHẨM: Các chức năng Thay đổi dữ liệu (Thêm, Sửa, Xóa)
+        // Lưu ý: Đã bỏ /admin-crud ở đây vì đã check ở trên rồi
+        if (path.contains("/admin-add") ||
+                path.contains("/admin-edit") ||
+                path.contains("/admin-delete") ||
+                path.contains("/admin-detail") ||
+                path.contains("/admin-toggle-hot") ||
+                path.contains("/admin-banner")) {
             return user.canManageProducts();
         }
 
-        // Staff Hóa đơn
+        // 4. STAFF HÓA ĐƠN: Chỉ được vào trang đơn hàng
         if (path.contains("/admin-orders")) {
             return user.canManageOrders();
         }
 
-        // Trang chung cho mọi user đã login
+        // 5. TRANG CHUNG (Ai đăng nhập cũng vào được)
         if (path.contains("/trang-chu") || path.contains("/filter") ||
                 path.contains("/detail") || path.contains("/cart") ||
                 path.contains("/checkout") || path.contains("/place-order") ||
                 path.contains("/order-success") || path.contains("/logout") ||
                 path.contains("/add-to-cart") || path.contains("/clear-order-info") ||
-                path.contains("/admin-logs")) { // Cho phép xem thống kê cơ bản
+                path.contains("/admin-logs")) {
             return true;
         }
 

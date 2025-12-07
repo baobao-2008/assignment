@@ -13,15 +13,11 @@ import java.io.IOException;
 @WebServlet("/trang-chu")
 public class MainWeb extends HttpServlet {
     private WebRepository webRepo = new WebRepository();
-    private BannerRepository bannerRepo = new BannerRepository(); // Mới
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("danhSachAo", webRepo.getAll());
         req.setAttribute("goiYSanPham", webRepo.getSuggestedHotProducts(50));
-
-        // Load Banner động
-        req.setAttribute("listBanners", bannerRepo.getActiveBanners());
 
         req.getRequestDispatcher("/trang-chu.jsp").forward(req, resp);
     }
