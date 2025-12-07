@@ -13,12 +13,12 @@ public class WebRepository {
     // ==================== PHẦN 1: QUẢN LÝ SẢN PHẨM (CRUD) ====================
 
     /**
-     * Lấy tất cả sản phẩm từ bảng Ao
+     * Lấy tất cả sản phẩm từ bảng Ao (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public List<WebModel> getAll() {
         List<WebModel> list = new ArrayList<>();
-        // Sắp xếp ID giảm dần để thấy sản phẩm mới thêm lên đầu
-        String sql = "SELECT * FROM Ao ORDER BY id DESC";
+        String sql = "SELECT id, tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                "sizeAo, soLuong, gia, hinhAnh, isHot FROM Ao ORDER BY id DESC";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -34,10 +34,11 @@ public class WebRepository {
     }
 
     /**
-     * Lấy sản phẩm theo ID
+     * Lấy sản phẩm theo ID (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public WebModel getById(int id) {
-        String sql = "SELECT * FROM Ao WHERE id = ?";
+        String sql = "SELECT id, tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                "sizeAo, soLuong, gia, hinhAnh, isHot FROM Ao WHERE id = ?";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -55,30 +56,34 @@ public class WebRepository {
     }
 
     /**
-     * Thêm sản phẩm mới
+     * Thêm sản phẩm mới (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public boolean add(WebModel ao) {
-        String sql = "INSERT INTO Ao (tenAo, chatLieu, mauAo, sizeAo, soLuong, gia, hinhAnh, isHot) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Ao (tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                "sizeAo, soLuong, gia, hinhAnh, isHot) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, ao.getTenAo());
-            ps.setString(2, ao.getChatLieu());
-            ps.setString(3, ao.getMauAo());
-            ps.setString(4, ao.getSizeAo());
-            ps.setInt(5, ao.getSoLuong());
-            ps.setDouble(6, ao.getGia());
-            ps.setString(7, ao.getHinhAnh());
-            ps.setBoolean(8, ao.isHot());
+            ps.setString(2, ao.getTenAo_EN());
+            ps.setString(3, ao.getChatLieu());
+            ps.setString(4, ao.getChatLieu_EN());
+            ps.setString(5, ao.getMauAo());
+            ps.setString(6, ao.getMauAo_EN());
+            ps.setString(7, ao.getSizeAo());
+            ps.setInt(8, ao.getSoLuong());
+            ps.setDouble(9, ao.getGia());
+            ps.setString(10, ao.getHinhAnh());
+            ps.setBoolean(11, ao.isHot());
 
             int affected = ps.executeUpdate();
 
             if (affected > 0) {
                 try (ResultSet rs = ps.getGeneratedKeys()) {
                     if (rs.next()) {
-                        ao.setId(rs.getInt(1)); // Cập nhật ID vừa sinh ra
+                        ao.setId(rs.getInt(1));
                     }
                 }
                 return true;
@@ -90,24 +95,28 @@ public class WebRepository {
     }
 
     /**
-     * Cập nhật sản phẩm
+     * Cập nhật sản phẩm (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public boolean update(WebModel ao) {
-        String sql = "UPDATE Ao SET tenAo = ?, chatLieu = ?, mauAo = ?, sizeAo = ?, " +
-                "soLuong = ?, gia = ?, hinhAnh = ?, isHot = ? WHERE id = ?";
+        String sql = "UPDATE Ao SET tenAo = ?, tenAo_EN = ?, chatLieu = ?, chatLieu_EN = ?, " +
+                "mauAo = ?, mauAo_EN = ?, sizeAo = ?, soLuong = ?, gia = ?, " +
+                "hinhAnh = ?, isHot = ? WHERE id = ?";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, ao.getTenAo());
-            ps.setString(2, ao.getChatLieu());
-            ps.setString(3, ao.getMauAo());
-            ps.setString(4, ao.getSizeAo());
-            ps.setInt(5, ao.getSoLuong());
-            ps.setDouble(6, ao.getGia());
-            ps.setString(7, ao.getHinhAnh());
-            ps.setBoolean(8, ao.isHot());
-            ps.setInt(9, ao.getId());
+            ps.setString(2, ao.getTenAo_EN());
+            ps.setString(3, ao.getChatLieu());
+            ps.setString(4, ao.getChatLieu_EN());
+            ps.setString(5, ao.getMauAo());
+            ps.setString(6, ao.getMauAo_EN());
+            ps.setString(7, ao.getSizeAo());
+            ps.setInt(8, ao.getSoLuong());
+            ps.setDouble(9, ao.getGia());
+            ps.setString(10, ao.getHinhAnh());
+            ps.setBoolean(11, ao.isHot());
+            ps.setInt(12, ao.getId());
 
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
@@ -136,7 +145,7 @@ public class WebRepository {
     // ==================== PHẦN 2: LOGIC HOT & GỢI Ý ====================
 
     /**
-     * Toggle (Đảo trạng thái) HOT của sản phẩm (Dùng cho nút bấm nhanh)
+     * Toggle (Đảo trạng thái) HOT của sản phẩm
      */
     public boolean toggleHot(int id) {
         String sql = "UPDATE Ao SET isHot = CASE WHEN isHot = 1 THEN 0 ELSE 1 END WHERE id = ?";
@@ -153,7 +162,7 @@ public class WebRepository {
     }
 
     /**
-     * Set cứng trạng thái Hot (Dùng trong form sửa)
+     * Set cứng trạng thái Hot
      */
     public boolean setHot(int id, boolean isHot) {
         String sql = "UPDATE Ao SET isHot = ? WHERE id = ?";
@@ -169,12 +178,13 @@ public class WebRepository {
     }
 
     /**
-     * Gợi ý sản phẩm sắp hết hàng (nhưng chưa Hot) để user mua nhanh
-     * Logic: Lấy top 5 sp chưa Hot và số lượng < ngưỡng (ví dụ 50)
+     * Gợi ý sản phẩm sắp hết hàng (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public List<WebModel> getSuggestedHotProducts(int threshold) {
         List<WebModel> list = new ArrayList<>();
-        String sql = "SELECT TOP 5 * FROM Ao WHERE isHot = 0 AND soLuong < ? ORDER BY soLuong ASC";
+        String sql = "SELECT TOP 5 id, tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                "sizeAo, soLuong, gia, hinhAnh, isHot " +
+                "FROM Ao WHERE isHot = 0 AND soLuong < ? ORDER BY soLuong ASC";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -194,16 +204,21 @@ public class WebRepository {
     // ==================== PHẦN 3: TÌM KIẾM & LỌC ====================
 
     /**
-     * Tìm kiếm theo tên (Like search)
+     * Tìm kiếm theo tên (TÌM CẢ TIẾNG VIỆT VÀ TIẾNG ANH)
      */
     public List<WebModel> searchByName(String keyword) {
         List<WebModel> list = new ArrayList<>();
-        String sql = "SELECT * FROM Ao WHERE tenAo LIKE ? ORDER BY id DESC";
+        String sql = "SELECT id, tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                "sizeAo, soLuong, gia, hinhAnh, isHot " +
+                "FROM Ao WHERE tenAo LIKE ? OR tenAo_EN LIKE ? ORDER BY id DESC";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, "%" + keyword + "%");
+            String searchPattern = "%" + keyword + "%";
+            ps.setString(1, searchPattern);
+            ps.setString(2, searchPattern);
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapResultSetToWebModel(rs));
@@ -220,7 +235,10 @@ public class WebRepository {
      */
     public List<WebModel> filter(String chatLieu, String mauSac, String size, Boolean isHot) {
         List<WebModel> list = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM Ao WHERE 1=1");
+        StringBuilder sql = new StringBuilder(
+                "SELECT id, tenAo, tenAo_EN, chatLieu, chatLieu_EN, mauAo, mauAo_EN, " +
+                        "sizeAo, soLuong, gia, hinhAnh, isHot FROM Ao WHERE 1=1"
+        );
         List<Object> params = new ArrayList<>();
 
         if (chatLieu != null && !chatLieu.isEmpty()) {
@@ -259,13 +277,14 @@ public class WebRepository {
         return list;
     }
 
-    // ==================== PHẦN 4: THỐNG KÊ & LOG (THEO SQL BẠN CUNG CẤP) ====================
+    // ==================== PHẦN 4: THỐNG KÊ & LOG ====================
 
     /**
-     * Ghi log lịch sử thay đổi sản phẩm vào bảng ProductLogs
+     * Ghi log lịch sử thay đổi sản phẩm
      */
     public void logProductChange(String action, String productName, String desc, String user) {
-        String sql = "INSERT INTO ProductLogs (actionType, productName, description, performedBy) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO ProductLogs (actionType, productName, description, performedBy) " +
+                "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -281,7 +300,7 @@ public class WebRepository {
     }
 
     /**
-     * Lấy danh sách Log hoạt động từ bảng ProductLogs
+     * Lấy danh sách Log hoạt động
      */
     public List<ProductLog> getAllLogs() {
         List<ProductLog> list = new ArrayList<>();
@@ -308,18 +327,17 @@ public class WebRepository {
     }
 
     /**
-     * Top 5 sản phẩm bán chạy nhất THỰC TẾ (Join bảng Ao và OrderDetails)
-     * Query này tính tổng số lượng (quantity) trong bảng OrderDetails theo từng sản phẩm
+     * Top 5 sản phẩm bán chạy nhất (CÓ HỖ TRỢ ĐA NGÔN NGỮ)
      */
     public List<WebModel> getTopSellingReal() {
         List<WebModel> list = new ArrayList<>();
-
-        // SQL: Join Ao với OrderDetails, Group by thông tin Ao, Order by tổng số lượng bán giảm dần
-        String sql = "SELECT TOP 5 p.id, p.tenAo, p.chatLieu, p.mauAo, p.sizeAo, p.soLuong, p.gia, p.hinhAnh, p.isHot, " +
+        String sql = "SELECT TOP 5 p.id, p.tenAo, p.tenAo_EN, p.chatLieu, p.chatLieu_EN, " +
+                "p.mauAo, p.mauAo_EN, p.sizeAo, p.soLuong, p.gia, p.hinhAnh, p.isHot, " +
                 "SUM(d.quantity) as daBan " +
                 "FROM Ao p " +
                 "JOIN OrderDetails d ON p.id = d.productId " +
-                "GROUP BY p.id, p.tenAo, p.chatLieu, p.mauAo, p.sizeAo, p.soLuong, p.gia, p.hinhAnh, p.isHot " +
+                "GROUP BY p.id, p.tenAo, p.tenAo_EN, p.chatLieu, p.chatLieu_EN, " +
+                "p.mauAo, p.mauAo_EN, p.sizeAo, p.soLuong, p.gia, p.hinhAnh, p.isHot " +
                 "ORDER BY daBan DESC";
 
         try (Connection conn = dbConnector.getConnection();
@@ -327,21 +345,19 @@ public class WebRepository {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                // Map dữ liệu vào object
                 WebModel ao = new WebModel();
                 ao.setId(rs.getInt("id"));
                 ao.setTenAo(rs.getString("tenAo"));
+                ao.setTenAo_EN(rs.getString("tenAo_EN"));
                 ao.setChatLieu(rs.getString("chatLieu"));
+                ao.setChatLieu_EN(rs.getString("chatLieu_EN"));
                 ao.setMauAo(rs.getString("mauAo"));
+                ao.setMauAo_EN(rs.getString("mauAo_EN"));
                 ao.setSizeAo(rs.getString("sizeAo"));
-                ao.setSoLuong(rs.getInt("soLuong")); // Đây là số lượng còn trong kho
+                ao.setSoLuong(rs.getInt("soLuong"));
                 ao.setGia(rs.getDouble("gia"));
                 ao.setHinhAnh(rs.getString("hinhAnh"));
                 ao.setHot(rs.getBoolean("isHot"));
-
-                // (Optional) Nếu bạn muốn hiển thị số lượng đã bán, bạn có thể thêm field 'soldCount' vào WebModel
-                // int daBan = rs.getInt("daBan");
-
                 list.add(ao);
             }
         } catch (Exception e) {
@@ -353,7 +369,7 @@ public class WebRepository {
     // ==================== UTILS (HELPER) ====================
 
     /**
-     * Cập nhật số lượng sản phẩm (Dùng khi thanh toán đơn hàng)
+     * Cập nhật số lượng sản phẩm
      */
     public boolean updateQuantity(int id, int newQuantity) {
         String sql = "UPDATE Ao SET soLuong = ? WHERE id = ?";
@@ -370,19 +386,29 @@ public class WebRepository {
     }
 
     /**
-     * Hàm map dữ liệu từ ResultSet sang Object WebModel
+     * Hàm map dữ liệu từ ResultSet sang Object WebModel (HỖ TRỢ ĐA NGÔN NGỮ)
      */
     private WebModel mapResultSetToWebModel(ResultSet rs) throws SQLException {
         WebModel ao = new WebModel();
         ao.setId(rs.getInt("id"));
+
+        // Tiếng Việt
         ao.setTenAo(rs.getString("tenAo"));
         ao.setChatLieu(rs.getString("chatLieu"));
         ao.setMauAo(rs.getString("mauAo"));
+
+        // Tiếng Anh (có thể null)
+        ao.setTenAo_EN(rs.getString("tenAo_EN"));
+        ao.setChatLieu_EN(rs.getString("chatLieu_EN"));
+        ao.setMauAo_EN(rs.getString("mauAo_EN"));
+
+        // Common fields
         ao.setSizeAo(rs.getString("sizeAo"));
         ao.setSoLuong(rs.getInt("soLuong"));
         ao.setGia(rs.getDouble("gia"));
         ao.setHinhAnh(rs.getString("hinhAnh"));
         ao.setHot(rs.getBoolean("isHot"));
+
         return ao;
     }
 }

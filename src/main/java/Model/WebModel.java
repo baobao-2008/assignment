@@ -6,9 +6,18 @@ public class WebModel implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private int id;
+
+    // Tiếng Việt
     private String tenAo;
     private String chatLieu;
     private String mauAo;
+
+    // Tiếng Anh
+    private String tenAo_EN;
+    private String chatLieu_EN;
+    private String mauAo_EN;
+
+    // Common fields
     private String sizeAo;
     private int soLuong;
     private double gia;
@@ -18,7 +27,8 @@ public class WebModel implements Serializable {
     public WebModel() {
     }
 
-    public WebModel(int id, String tenAo, String chatLieu, String mauAo, String sizeAo, int soLuong, double gia, String hinhAnh, boolean isHot) {
+    public WebModel(int id, String tenAo, String chatLieu, String mauAo, String sizeAo,
+                    int soLuong, double gia, String hinhAnh, boolean isHot) {
         this.id = id;
         this.tenAo = tenAo;
         this.chatLieu = chatLieu;
@@ -29,6 +39,42 @@ public class WebModel implements Serializable {
         this.hinhAnh = hinhAnh;
         this.isHot = isHot;
     }
+
+    // ==================== PHƯƠNG THỨC ĐA NGÔN NGỮ ====================
+
+    /**
+     * Lấy tên áo theo ngôn ngữ
+     * @param lang "vi" hoặc "en"
+     * @return Tên áo theo ngôn ngữ
+     */
+    public String getDisplayTenAo(String lang) {
+        if ("en".equals(lang) && tenAo_EN != null && !tenAo_EN.isEmpty()) {
+            return tenAo_EN;
+        }
+        return tenAo;
+    }
+
+    /**
+     * Lấy chất liệu theo ngôn ngữ
+     */
+    public String getDisplayChatLieu(String lang) {
+        if ("en".equals(lang) && chatLieu_EN != null && !chatLieu_EN.isEmpty()) {
+            return chatLieu_EN;
+        }
+        return chatLieu;
+    }
+
+    /**
+     * Lấy màu áo theo ngôn ngữ
+     */
+    public String getDisplayMauAo(String lang) {
+        if ("en".equals(lang) && mauAo_EN != null && !mauAo_EN.isEmpty()) {
+            return mauAo_EN;
+        }
+        return mauAo;
+    }
+
+    // ==================== GETTERS & SETTERS ====================
 
     public int getId() {
         return id;
@@ -46,6 +92,14 @@ public class WebModel implements Serializable {
         this.tenAo = tenAo;
     }
 
+    public String getTenAo_EN() {
+        return tenAo_EN;
+    }
+
+    public void setTenAo_EN(String tenAo_EN) {
+        this.tenAo_EN = tenAo_EN;
+    }
+
     public String getChatLieu() {
         return chatLieu;
     }
@@ -54,12 +108,28 @@ public class WebModel implements Serializable {
         this.chatLieu = chatLieu;
     }
 
+    public String getChatLieu_EN() {
+        return chatLieu_EN;
+    }
+
+    public void setChatLieu_EN(String chatLieu_EN) {
+        this.chatLieu_EN = chatLieu_EN;
+    }
+
     public String getMauAo() {
         return mauAo;
     }
 
     public void setMauAo(String mauAo) {
         this.mauAo = mauAo;
+    }
+
+    public String getMauAo_EN() {
+        return mauAo_EN;
+    }
+
+    public void setMauAo_EN(String mauAo_EN) {
+        this.mauAo_EN = mauAo_EN;
     }
 
     public String getSizeAo() {

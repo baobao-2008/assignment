@@ -124,16 +124,37 @@
         <div class="order-summary">
             <h2>Đơn hàng của bạn</h2>
 
+            <c:set var="currentLang" value="${sessionScope.lang != null ? sessionScope.lang : 'vi'}" />
+
             <div class="order-items">
                 <c:forEach var="item" items="${sessionScope.cart.items}">
                     <div class="order-item">
                         <img src="${pageContext.request.contextPath}${item.product.hinhAnh}"
-                             alt="${item.product.tenAo}"
+                             alt="${item.product.getDisplayTenAo(currentLang)}"
                              onerror="this.src='${pageContext.request.contextPath}/Assignment/placeholder.png'">
                         <div class="item-info">
-                            <h4>${item.product.tenAo}</h4>
-                            <p>Màu: ${item.product.mauAo} | Size: ${item.product.sizeAo}</p>
-                            <p>Số lượng: ${item.quantity}</p>
+                            <!-- ✅ TÊN SẢN PHẨM THEO NGÔN NGỮ -->
+                            <h4>${item.product.getDisplayTenAo(currentLang)}</h4>
+                            <p>
+                                <c:choose>
+                                    <c:when test="${currentLang == 'en'}">
+                                        Color: ${item.product.getDisplayMauAo(currentLang)} | Size: ${item.selectedSize}
+                                    </c:when>
+                                    <c:otherwise>
+                                        Màu: ${item.product.getDisplayMauAo(currentLang)} | Size: ${item.selectedSize}
+                                    </c:otherwise>
+                                </c:choose>
+                            </p>
+                            <p>
+                                <c:choose>
+                                    <c:when test="${currentLang == 'en'}">
+                                        Quantity: ${item.quantity}
+                                    </c:when>
+                                    <c:otherwise>
+                                        Số lượng: ${item.quantity}
+                                    </c:otherwise>
+                                </c:choose>
+                            </p>
                         </div>
                         <div class="item-price">
                             <fmt:formatNumber value="${item.totalPrice}" pattern="#,##0"/>đ

@@ -80,72 +80,85 @@
                 <input type="hidden" name="oldHinhAnh" value="${ao.hinhAnh}">
             </c:if>
 
-            <div class="form-group">
-                <label for="tenAo">Tên áo: <span style="color: red;">*</span></label>
-                <input type="text" id="tenAo" name="tenAo" value="${ao.tenAo}" required>
-            </div>
+                <!-- THÊM CÁC TRƯỜNG TIẾNG ANH VÀO FORM -->
+                <!-- Chèn sau các trường tiếng Việt trong admin-form.jsp -->
 
-            <div class="form-group">
-                <label for="chatLieu">Chất liệu: <span style="color: red;">*</span></label>
-                <select id="chatLieu" name="chatLieu" required>
-                    <option value="">-- Chọn chất liệu --</option>
-                    <option value="Cotton" ${ao.chatLieu == 'Cotton' ? 'selected' : ''}>Cotton</option>
-                    <option value="Bamboo" ${ao.chatLieu == 'Bamboo' ? 'selected' : ''}>Bamboo</option>
-                    <option value="Thun lạnh" ${ao.chatLieu == 'Thun lạnh' ? 'selected' : ''}>Thun lạnh</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="mauAo">Màu sắc: <span style="color: red;">*</span></label>
-                <input type="text" id="mauAo" name="mauAo" value="${ao.mauAo}" placeholder="VD: Đen, Trắng, Đỏ..." required>
-            </div>
-
-            <div class="form-group">
-                <label for="sizeAo">Size (cách nhau bằng dấu phẩy): <span style="color: red;">*</span></label>
-                <input type="text" id="sizeAo" name="sizeAo" value="${ao.sizeAo}" placeholder="VD: S, M, L, XL" required>
-            </div>
-
-            <div class="form-group">
-                <label for="soLuong">Số lượng: <span style="color: red;">*</span></label>
-                <input type="number"
-                       id="soLuong"
-                       name="soLuong"
-                       value="${ao != null ? ao.soLuong : 0}"
-                       min="0"
-                       required
-                       placeholder="Nhập số lượng">
-            </div>
-
-            <div class="form-group">
-                <label for="gia">Giá (VNĐ): <span style="color: red;">*</span></label>
-                <input type="number"
-                       id="gia"
-                       name="gia"
-                       value="${ao != null ? ao.gia : 0}"
-                       min="0"
-                       step="1000"
-                       required
-                       placeholder="Nhập giá">
-            </div>
-
-            <div class="form-group">
-                <label>Hình ảnh: <span style="color: red;">*</span></label>
-
-                <!-- Upload Container -->
-                <div class="image-upload-container"
-                     onclick="document.getElementById('hinhAnh').click()"
-                     ondragover="handleDragOver(event)"
-                     ondragleave="handleDragLeave(event)"
-                     ondrop="handleDrop(event)"
-                     style="${ao != null && ao.hinhAnh != null ? 'display: none;' : ''}">
-                    <div class="upload-icon">📷</div>
-                    <div class="upload-text">
-                        <strong>Click để chọn ảnh</strong> hoặc kéo thả ảnh vào đây
-                    </div>
-                    <div style="color: #999; font-size: 12px;">
-                        Hỗ trợ: JPG, PNG, WEBP (Tối đa 10MB)
-                    </div>
+                <!-- TÊN ÁO -->
+                <div class="form-group">
+                    <label for="tenAo">
+                        <fmt:message key="admin.label_name"/> (Tiếng Việt):
+                        <span style="color: red;">*</span>
+                    </label>
+                    <input type="text" id="tenAo" name="tenAo" value="${ao.tenAo}" required>
                 </div>
+
+                <!-- ✅ THÊM: TÊN TIẾNG ANH -->
+                <div class="form-group">
+                    <label for="tenAo_EN">
+                        <fmt:message key="admin.label_name"/> (English):
+                    </label>
+                    <input type="text" id="tenAo_EN" name="tenAo_EN" value="${ao.tenAo_EN}"
+                           placeholder="e.g., Black Cotton T-Shirt">
+                </div>
+
+                <!-- CHẤT LIỆU -->
+                <div class="form-group">
+                    <label for="chatLieu">
+                        <fmt:message key="admin.label_material"/> (Tiếng Việt):
+                        <span style="color: red;">*</span>
+                    </label>
+                    <select id="chatLieu" name="chatLieu" required>
+                        <option value="">-- Chọn chất liệu --</option>
+                        <option value="Cotton" ${ao.chatLieu == 'Cotton' ? 'selected' : ''}>Cotton</option>
+                        <option value="Bamboo" ${ao.chatLieu == 'Bamboo' ? 'selected' : ''}>Bamboo</option>
+                        <option value="Thun lạnh" ${ao.chatLieu == 'Thun lạnh' ? 'selected' : ''}>Thun lạnh</option>
+                    </select>
+                </div>
+
+                <!-- ✅ THÊM: CHẤT LIỆU TIẾNG ANH -->
+                <div class="form-group">
+                    <label for="chatLieu_EN">
+                        <fmt:message key="admin.label_material"/> (English):
+                    </label>
+                    <select id="chatLieu_EN" name="chatLieu_EN">
+                        <option value="">-- Select Material --</option>
+                        <option value="Cotton" ${ao.chatLieu_EN == 'Cotton' ? 'selected' : ''}>Cotton</option>
+                        <option value="Bamboo" ${ao.chatLieu_EN == 'Bamboo' ? 'selected' : ''}>Bamboo</option>
+                        <option value="Cold Spandex" ${ao.chatLieu_EN == 'Cold Spandex' ? 'selected' : ''}>Cold Spandex</option>
+                    </select>
+                </div>
+
+                <!-- MÀU SẮC -->
+                <div class="form-group">
+                    <label for="mauAo">
+                        <fmt:message key="admin.label_color"/> (Tiếng Việt):
+                        <span style="color: red;">*</span>
+                    </label>
+                    <input type="text" id="mauAo" name="mauAo" value="${ao.mauAo}"
+                           placeholder="VD: Đen, Trắng, Đỏ..." required>
+                </div>
+
+                <!-- ✅ THÊM: MÀU SẮC TIẾNG ANH -->
+                <div class="form-group">
+                    <label for="mauAo_EN">
+                        <fmt:message key="admin.label_color"/> (English):
+                    </label>
+                    <input type="text" id="mauAo_EN" name="mauAo_EN" value="${ao.mauAo_EN}"
+                           placeholder="e.g., Black, White, Red...">
+                </div>
+
+                <style>
+                    /* Style cho các label phân biệt ngôn ngữ */
+                    .form-group label {
+                        font-weight: 600;
+                    }
+                    .form-group:has(input[name$="_EN"]) {
+                        background: #f0f8ff;
+                        padding: 15px;
+                        border-radius: 8px;
+                        border-left: 4px solid #4a90e2;
+                    }
+                </style>
 
                 <!-- File Input -->
                 <input type="file"

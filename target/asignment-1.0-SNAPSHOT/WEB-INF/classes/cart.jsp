@@ -58,70 +58,80 @@
                 <th></th>
             </tr>
             </thead>
+            <c:set var="currentLang" value="${sessionScope.lang != null ? sessionScope.lang : 'vi'}" />
+
             <tbody>
-            <% for (CartItem item : cart.getItems()) {
-                WebModel product = item.getProduct();
-                boolean outOfStock = product.getSoLuong() < item.getQuantity();
-            %>
-            <tr class="<%= outOfStock ? "out-of-stock-row" : "" %>">
-                <td>
-                    <div class="product-info">
-                        <img src="${pageContext.request.contextPath}<%= product.getHinhAnh() %>"
-                             alt="<%= product.getTenAo() %>">
-                        <div>
-                            <div class="product-name"><%= product.getTenAo() %></div>
-                            <div class="product-details">
-                                Chất liệu: <%= product.getChatLieu() %> |
-                                Màu: <%= product.getMauAo() %>
+            <c:forEach var="item" items="${cart.items}">
+                <tr>
+                    <td>
+                        <div class="product-info">
+                            <img src="${pageContext.request.contextPath}${item.product.hinhAnh}"
+                                 alt="${item.product.getDisplayTenAo(currentLang)}"
+                                 onerror="this.src='${pageContext.request.contextPath}/Assignment/placeholder.png'">
+                            <div>
+                                <!-- ✅ TÊN SẢN PHẨM THEO NGÔN NGỮ -->
+                                <div class="product-name">${item.product.getDisplayTenAo(currentLang)}</div>
+                                <div class="product-details">
+                                    <c:choose>
+                                        <c:when test="${currentLang == 'en'}">
+                                            Color: ${item.product.getDisplayMauAo(currentLang)} | Size: ${item.selectedSize}
+                                        </c:when>
+                                        <c:otherwise>
+                                            Màu: ${item.product.getDisplayMauAo(currentLang)} | Size: ${item.selectedSize}
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
                             </div>
-                            <% if (outOfStock) { %>
-                            <div class="stock-warning">
-                                ⚠️ Kho chỉ còn <%= product.getSoLuong() %> sản phẩm
-                            </div>
-                            <% } else { %>
-                            <div class="stock-info">
-                                Còn <%= product.getSoLuong() %> sản phẩm
-                            </div>
-                            <% } %>
                         </div>
-                    </div>
-                </td>
-                <td class="price"><%= formatter.format(product.getGia()) %>đ</td>
-                <td>
-                    <select class="size-select"
-                            onchange="updateSize(<%= product.getId() %>, this.value)"
-                            <%= outOfStock ? "disabled" : "" %>>
-                        <%
-                            String[] sizes = product.getSizeAo().split(",");
-                            for (String size : sizes) {
-                                String trimmedSize = size.trim();
-                        %>
-                        <option value="<%= trimmedSize %>"><%= trimmedSize %></option>
-                        <% } %>
-                    </select>
-                </td>
-                <td>
-                    <div class="quantity-control">
-                        <button onclick="updateQuantity(<%= product.getId() %>, <%= item.getQuantity() - 1 %>)"
-                                <%= outOfStock ? "disabled" : "" %>>-</button>
-                        <input type="number"
-                               value="<%= item.getQuantity() %>"
-                               min="1"
-                               max="<%= product.getSoLuong() %>"
-                               onchange="validateAndUpdate(<%= product.getId() %>, this.value, <%= product.getSoLuong() %>)"
-                            <%= outOfStock ? "disabled" : "" %>>
-                        <button onclick="updateQuantity(<%= product.getId() %>, <%= item.getQuantity() + 1 %>)"
-                                <%= outOfStock || item.getQuantity() >= product.getSoLuong() ? "disabled" : "" %>>+</button>
-                    </div>
-                </td>
-                <td class="price"><%= formatter.format(item.getTotalPrice()) %>đ</td>
-                <td>
-                    <button class="btn-remove" onclick="removeItem(<%= product.getId() %>)">
-                        🗑️ Xóa
-                    </button>
-                </td>
-            </tr>
-            <% } %>
+                    </td>
+                    <td>
+                        <div class="price">
+                            <fmt:formatNumber value="${item.product.gia}" pattern="#,###"/>đ
+                        </div>
+                    </td>
+                    <td>
+                        <form action="${pageContext.request.contextPath}/cart" method="post"
+                              style="display: inline;">
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="productId" value="${item.product.id}">
+                            <input type="hidden" name="size" value="${item.selectedSize}">
+                            <div class="quantity-control">
+                                <button type="button"
+                                        onclick="changeQuantity(this, -1, ${item.product.soLuong})">
+                                    -
+                                </button>
+                                <input type="number"
+                                       name="quantity"
+                                       value="${item.quantity}"
+                                       min="1"
+                                       max="${item.product.soLuong}"
+                                       onchange="this.form.submit()">
+                                <button type="button"
+                                        onclick="changeQuantity(this, 1, ${item.product.soLuong})">
+                                    +
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                    <td>
+                        <div class="price">
+                            <fmt:formatNumber value="${item.totalPrice}" pattern="#,###"/>đ
+                        </div>
+                    </td>
+                    <td>
+                        <form action="${pageContext.request.contextPath}/cart" method="post"
+                              style="display: inline;">
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="productId" value="${item.product.id}">
+                            <input type="hidden" name="size" value="${item.selectedSize}">
+                            <button type="submit" class="btn-remove"
+                                    onclick="return confirm('<c:choose><c:when test="${currentLang == 'en'}">Are you sure you want to remove this product?</c:when><c:otherwise>Bạn có chắc muốn xóa sản phẩm này?</c:otherwise></c:choose>')">
+                                <fmt:message key="cart.delete"/>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </c:forEach>
             </tbody>
         </table>
 

@@ -125,6 +125,9 @@
                             <th style="width: 180px;">Thao tác</th>
                         </tr>
                         </thead>
+                        <!-- CẬP NHẬT PHẦN HIỂN THỊ TRONG BẢNG ADMIN -->
+                        <!-- Thay thế phần tbody trong admin-crud.jsp -->
+
                         <tbody>
                         <c:forEach items="${danhSachAo}" var="ao">
                             <tr>
@@ -136,31 +139,45 @@
                                          title="Click để xem chi tiết">
                                 </td>
                                 <td style="text-align: left; font-weight: 600;">
-                                        ${ao.tenAo}
+                                    <!-- ✅ HIỂN THỊ CẢ TIẾNG VIỆT VÀ TIẾNG ANH -->
+                                    <div style="margin-bottom: 5px;">
+                                        🇻🇳 ${ao.tenAo}
+                                    </div>
+                                    <c:if test="${not empty ao.tenAo_EN}">
+                                        <div style="font-size: 12px; color: #666;">
+                                            🇬🇧 ${ao.tenAo_EN}
+                                        </div>
+                                    </c:if>
                                 </td>
-                                <td>${ao.chatLieu}</td>
                                 <td>
-                                    <span style="padding: 4px 10px; background-color: #f0f0f0; border-radius: 10px; font-size: 12px;">
+                                    <!-- ✅ CHẤT LIỆU 2 NGÔN NGỮ -->
+                                    <div>${ao.chatLieu}</div>
+                                    <c:if test="${not empty ao.chatLieu_EN}">
+                                        <div style="font-size: 11px; color: #666;">(${ao.chatLieu_EN})</div>
+                                    </c:if>
+                                </td>
+                                <td>
+                                    <!-- ✅ MÀU SẮC 2 NGÔN NGỮ -->
+                                    <span style="padding: 4px 10px; background-color: #f0f0f0; border-radius: 10px; font-size: 12px; display: block; margin-bottom: 3px;">
                                             ${ao.mauAo}
                                     </span>
+                                    <c:if test="${not empty ao.mauAo_EN}">
+                <span style="font-size: 10px; color: #666;">
+                        ${ao.mauAo_EN}
+                </span>
+                                    </c:if>
                                 </td>
                                 <td style="font-size: 12px;">${ao.sizeAo}</td>
                                 <td>
                                     <c:choose>
                                         <c:when test="${ao.soLuong > 50}">
-                                            <span class="stock-status stock-high">
-                                                    ${ao.soLuong}
-                                            </span>
+                                            <span class="stock-status stock-high">${ao.soLuong}</span>
                                         </c:when>
                                         <c:when test="${ao.soLuong > 20}">
-                                            <span class="stock-status stock-medium">
-                                                    ${ao.soLuong}
-                                            </span>
+                                            <span class="stock-status stock-medium">${ao.soLuong}</span>
                                         </c:when>
                                         <c:otherwise>
-                                            <span class="stock-status stock-low">
-                                                    ${ao.soLuong}
-                                            </span>
+                                            <span class="stock-status stock-low">${ao.soLuong}</span>
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
@@ -177,14 +194,14 @@
                                 <td>
                                     <a href="${pageContext.request.contextPath}/admin-edit?id=${ao.id}"
                                        class="btn-edit"
-                                       title="Chỉnh sửa sản phẩm">
-                                        ✏️ Sửa
+                                       title="<fmt:message key='admin.edit'/>">
+                                        ✏️ <fmt:message key="admin.edit"/>
                                     </a>
                                     <a href="${pageContext.request.contextPath}/admin-delete?id=${ao.id}"
                                        class="btn-delete"
-                                       onclick="return confirm('⚠️ Bạn có chắc chắn muốn xóa sản phẩm \"${ao.tenAo}\" không?\n\nHành động này không thể hoàn tác!')"
-                                    title="Xóa sản phẩm">
-                                    🗑️ Xóa
+                                       onclick="return confirm('<fmt:message key="admin.confirm_delete"/>')"
+                                       title="<fmt:message key='admin.delete'/>">
+                                        🗑️ <fmt:message key="admin.delete"/>
                                     </a>
                                 </td>
                             </tr>
