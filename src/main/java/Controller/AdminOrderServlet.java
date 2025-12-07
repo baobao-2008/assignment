@@ -19,9 +19,12 @@ public class AdminOrderServlet extends HttpServlet {
         HttpSession session = req.getSession();
         User user = (User) session.getAttribute("currentUser");
 
-        // Chỉ Admin hoặc Staff Hóa Đơn mới được xem
-        if (user == null || (!user.getRole().getCode().equals("ADMIN") && !user.getRole().getCode().equals("STAFF_ORDER"))) {
-            resp.sendRedirect("login");
+        // ✅ SỬA: Kiểm tra quyền bằng Enum
+        // Cho phép: ADMIN hoặc STAFF_ORDER
+        if (user == null ||
+                (user.getRole() != User.UserRole.ADMIN && user.getRole() != User.UserRole.STAFF_ORDER)) {
+            // Nếu không có quyền, đá về trang login
+            resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 

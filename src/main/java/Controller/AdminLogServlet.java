@@ -19,16 +19,14 @@ public class AdminLogServlet extends HttpServlet {
         HttpSession session = req.getSession();
         User user = (User) session.getAttribute("currentUser");
 
-        // Chỉ Admin mới được xem Log
-        if (user == null || !user.getRole().getCode().equals("ADMIN")) {
-            resp.sendError(403, "Chỉ Admin mới có quyền truy cập");
+        // ✅ SỬA: So sánh trực tiếp với Enum (An toàn hơn so sánh chuỗi)
+        if (user == null || user.getRole() != User.UserRole.ADMIN) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Chỉ Admin mới có quyền truy cập trang này");
             return;
         }
 
-        // Lấy lịch sử thay đổi
+        // Lấy dữ liệu thống kê
         req.setAttribute("logs", webRepo.getAllLogs());
-
-        // Lấy Top 5 bán chạy thực tế
         req.setAttribute("top5Sold", webRepo.getTopSellingReal());
 
         req.getRequestDispatcher("/admin-logs.jsp").forward(req, resp);

@@ -24,12 +24,13 @@ import java.nio.file.Paths;
 )
 public class AdminBannerServlet extends HttpServlet {
     private BannerRepository bannerRepo = new BannerRepository();
-    // Thư mục lưu ảnh (Đảm bảo folder này tồn tại trong webapp)
+
+    // Thư mục lưu ảnh (phải tạo thủ công trong webapp/Assignment trước)
     private static final String UPLOAD_DIRECTORY = "Assignment/Banner";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (!checkAdmin(req, resp)) return; // Nếu không phải admin thì dừng
+        if (!checkAdmin(req, resp)) return;
 
         String path = req.getServletPath();
 
@@ -40,91 +41,75 @@ public class AdminBannerServlet extends HttpServlet {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
                 bannerRepo.delete(id);
-            } catch (Exception e) {
-                System.err.println("❌ Lỗi xóa banner: " + e.getMessage());
-            }
+            } catch (Exception e) { e.printStackTrace(); }
             resp.sendRedirect(req.getContextPath() + "/admin-banner");
         } else if (path.equals("/admin-banner-toggle")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
                 bannerRepo.toggleVisibility(id);
-            } catch (Exception e) {
-                System.err.println("❌ Lỗi ẩn/hiện banner: " + e.getMessage());
-            }
+            } catch (Exception e) { e.printStackTrace(); }
             resp.sendRedirect(req.getContextPath() + "/admin-banner");
         }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8"); // Đảm bảo tiếng Việt
+        req.setCharacterEncoding("UTF-8");
         if (!checkAdmin(req, resp)) return;
 
         String path = req.getServletPath();
 
         if (path.equals("/admin-banner-add")) {
             try {
-                System.out.println("🔍 Đang xử lý thêm Banner...");
-
                 String title = req.getParameter("title");
                 Part filePart = req.getPart("image");
 
                 if (filePart == null || filePart.getSize() == 0) {
-                    System.err.println("❌ Lỗi: Không có file ảnh được chọn!");
-                    throw new Exception("Vui lòng chọn ảnh!");
+                    throw new Exception("Chưa chọn file ảnh!");
                 }
 
                 String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+                String uniqueName = System.currentTimeMillis() + "_" + fileName; // Tránh trùng tên
 
-                // Lấy đường dẫn thực tế trên Server
-                String applicationPath = req.getServletContext().getRealPath("");
-                String uploadPath = applicationPath + File.separator + UPLOAD_DIRECTORY;
+                // 1. Xác định đường dẫn lưu file thực tế
+                String appPath = req.getServletContext().getRealPath("");
+                String savePath = appPath + File.separator + UPLOAD_DIRECTORY;
 
-                System.out.println("📂 Đường dẫn lưu ảnh: " + uploadPath);
-
-                // Tạo thư mục nếu chưa có
-                File uploadDir = new File(uploadPath);
-                if (!uploadDir.exists()) {
-                    boolean created = uploadDir.mkdirs();
-                    System.out.println("📁 Tạo thư mục mới: " + created);
+                // 2. Tạo thư mục nếu chưa có
+                File fileSaveDir = new File(savePath);
+                if (!fileSaveDir.exists()) {
+                    fileSaveDir.mkdirs();
                 }
 
-                // Lưu file
-                String filePath = uploadPath + File.separator + fileName;
-                filePart.write(filePath);
-                System.out.println("✅ Đã lưu file tại: " + filePath);
+                // 3. Ghi file
+                filePart.write(savePath + File.separator + uniqueName);
+                System.out.println("✅ Đã upload banner: " + savePath + File.separator + uniqueName);
 
-                // Lưu vào DB
+                // 4. Lưu vào DB
                 Banner b = new Banner();
                 b.setTitle(title);
-                // Lưu đường dẫn tương đối để hiển thị trên web
-                b.setImagePath("/" + UPLOAD_DIRECTORY + "/" + fileName);
+                b.setImagePath("/" + UPLOAD_DIRECTORY + "/" + uniqueName);
                 b.setVisible(true);
                 b.setDisplayOrder(1);
 
-                if (bannerRepo.add(b)) {
-                    System.out.println("✅ Đã lưu Banner vào Database thành công!");
-                    resp.sendRedirect(req.getContextPath() + "/admin-banner?success=1");
-                } else {
-                    System.err.println("❌ Lỗi Database: Không thể insert banner.");
-                    resp.sendRedirect(req.getContextPath() + "/admin-banner?error=db");
-                }
+                bannerRepo.add(b);
+                resp.sendRedirect(req.getContextPath() + "/admin-banner?success=1");
 
             } catch (Exception e) {
-                System.err.println("❌ Lỗi xảy ra (Exception): " + e.getMessage());
-                e.printStackTrace(); // In lỗi đầy đủ ra console để debug
-                resp.sendRedirect(req.getContextPath() + "/admin-banner?error=exception");
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/admin-banner?error=1");
             }
         }
     }
 
-    // Hàm check quyền tách riêng, trả về true/false
+    // Hàm check quyền dùng chung, sửa lại dùng Enum
     private boolean checkAdmin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession();
         User user = (User) session.getAttribute("currentUser");
+
+        // ✅ SỬA: So sánh Enum
         if (user == null || user.getRole() != User.UserRole.ADMIN) {
-            System.out.println("⛔ Chặn truy cập Banner: User không phải Admin hoặc chưa login.");
-            resp.sendRedirect(req.getContextPath() + "/login"); // Đưa về login thay vì lỗi 403 để dễ test
+            resp.sendRedirect(req.getContextPath() + "/login");
             return false;
         }
         return true;
