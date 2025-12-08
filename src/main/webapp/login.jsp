@@ -68,14 +68,6 @@
                     <button type="button" class="btn-try" onclick="fillLogin('admin', 'baobao123')">Thử</button>
                 </div>
                 <div class="demo-item">
-                    <span>Staff SP: staffsanpham / baobao123</span>
-                    <button type="button" class="btn-try" onclick="fillLogin('staffsanpham', 'baobao123')">Thử</button>
-                </div>
-                <div class="demo-item">
-                    <span>Staff HD: staffhoadon / baobao123</span>
-                    <button type="button" class="btn-try" onclick="fillLogin('staffhoadon', 'baobao123')">Thử</button>
-                </div>
-                <div class="demo-item">
                     <span>Viewer: viewer / baobao123</span>
                     <button type="button" class="btn-try" onclick="fillLogin('viewer', 'baobao123')">Thử</button>
                 </div>
